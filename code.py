@@ -66,12 +66,12 @@ time_label = label.Label(
 )
 splash.append(time_label)
 
-last_frame_time = time.monotonic() + 0.01
+frames = 0
 last_fps_draw = time.monotonic()
 last_debug = time.monotonic()
 
 time_zone_hours = -7
-timestamp = 1796199321 + time_zone_hours * 60 * 60
+timestamp = 1796234532 + time_zone_hours * 60 * 60
 offset = time.time()
 
 while True:
@@ -90,11 +90,13 @@ while True:
         if code == "weather":  # mouse left click
             continue  # TODO: Implement weather logic
 
-    # Update FPS readout once per second
     now = time.monotonic()
-    fps = 1 / (now - last_frame_time)
-    fps_label.text = f"FPS: {fps:.1f}"
-    last_frame_time = now
+    
+    if (now - last_fps_draw) > 0.2:
+        fps_label.text = f"FPS: {frames / (now - last_fps_draw):.1f}"
+        print(f"FPS: {frames / (now - last_fps_draw):.1f}")
+        last_fps_draw = now
+        frames = 0
 
     current_time = (timestamp + time.time() - offset) % (60 * 60 * 24)
     hours = current_time // (60 * 60)
@@ -111,3 +113,5 @@ while True:
         print(fps_label.text)
         print(time_label.text)
         last_debug = now
+
+    frames += 1
